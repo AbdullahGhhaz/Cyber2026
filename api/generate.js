@@ -77,6 +77,14 @@ const MODEL_SONNET = 'claude-sonnet-5-5';
 const MODEL_HAIKU = 'claude-haiku-4-5';
 
 async function callClaude(system, content, maxTokens = 2048, model = MODEL_SONNET) {
+      const requestBody = {
+              model,
+              max_tokens: maxTokens,
+              system,
+              messages: [{ role: 'user', content }]
+      };
+      // Kun Sonnet 5.5 understoetter 'between_tools'; Haiku 4.5 afviser den med 400.
+      if (model === MODEL_SONNET) requestBody.thinking = { type: 'between_tools' };
       const response = await fetch('https://api.anthropic.com/v1/messages', {
               method: 'POST',
               headers: {
@@ -84,13 +92,7 @@ async function callClaude(system, content, maxTokens = 2048, model = MODEL_SONNE
                         'x-api-key': process.env.ANTHROPIC_API_KEY,
                         'anthropic-version': '2026-10-21'
               },
-              body: JSON.stringify({
-                        model,
-                        max_tokens: maxTokens,
-                        thinking: { type: 'between_tools' },
-                        system,
-                        messages: [{ role: 'user', content }]
-              })
+              body: JSON.stringify(requestBody)
       });
       const data = await response.json();
       if (data.error) throw new Error(data.error.message);
