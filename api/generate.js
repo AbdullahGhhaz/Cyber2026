@@ -73,7 +73,7 @@ export const config = {
 // Sonnet til de aabne/kvalitetskraevende opgaver (quiz, opsummering, forklaring,
 // kodeoevelse). Haiku (ca. 1/3 af prisen) kun til den mest mekaniske opgave
 // (omformulering af ét enkelt spoergsmaal), hvor Sonnet-kvalitet ikke er noedvendig.
-const MODEL_SONNET = 'claude-sonnet-4-5';
+const MODEL_SONNET = 'claude-sonnet-5-5';
 const MODEL_HAIKU = 'claude-haiku-4-5';
 
 async function callClaude(system, content, maxTokens = 2048, model = MODEL_SONNET) {
@@ -82,11 +82,12 @@ async function callClaude(system, content, maxTokens = 2048, model = MODEL_SONNE
               headers: {
                         'Content-Type': 'application/json',
                         'x-api-key': process.env.ANTHROPIC_API_KEY,
-                        'anthropic-version': '2023-06-01'
+                        'anthropic-version': '2026-10-21'
               },
               body: JSON.stringify({
                         model,
                         max_tokens: maxTokens,
+                        thinking: { type: 'between_tools' },
                         system,
                         messages: [{ role: 'user', content }]
               })
@@ -350,12 +351,12 @@ export default async function handler(req, res) {
           headers: {
             'Content-Type': 'application/json',
             'x-api-key': process.env.ANTHROPIC_API_KEY,
-            'anthropic-version': '2023-06-01',
-            'anthropic-beta': 'prompt-caching-2024-07-31'
+            'anthropic-version': '2026-10-21'
           },
           body: JSON.stringify({
             model: MODEL_SONNET,
             max_tokens: 2400,
+            thinking: { type: 'between_tools' },
             stream: true,
             system,
             messages: [{ role: 'user', content: cachedContent(prompt, instruction) }]
