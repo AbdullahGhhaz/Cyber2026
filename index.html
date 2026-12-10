@@ -42,6 +42,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 2
 .sub-btn:hover{background:var(--surface);color:var(--text);border-color:var(--border);}
 .sub-btn.active{background:var(--glow);color:var(--accent2);border-color:var(--accent);}
 .sub-icon{font-size:.9rem;}
+.sem-label{font-size:.62rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:8px 4px 2px;}
+.sem-label:first-child{margin-top:0;}
 .sub-count{margin-left:auto;font-family:var(--mono);font-size:.62rem;color:var(--muted);background:var(--surface2);padding:1px 6px;border-radius:8px;}
 .sub-btn.active .sub-count{background:rgba(59,130,246,.2);color:var(--accent2);}
 .sidebar-docs{flex:1;overflow-y:auto;padding:10px 12px;}
@@ -459,9 +461,11 @@ body.admin-active .quiz-admin-actions{display:flex;}
     <div class="sidebar-section">
       <div class="slabel">📚 Vælg fag</div>
       <div class="sub-list">
+        <div class="sem-label">1. semester</div>
         <button class="sub-btn active" onclick="selectSubject(this,'Programmering')"><span class="sub-icon">💻</span>Programmering<span class="sub-count" id="cnt-0">0</span></button>
         <button class="sub-btn" onclick="selectSubject(this,'Forretningsforståelse')"><span class="sub-icon">📊</span>Forretningsforståelse<span class="sub-count" id="cnt-1">0</span></button>
         <button class="sub-btn" onclick="selectSubject(this,'Computerarkitektur')"><span class="sub-icon">🖥</span>Computerarkitektur<span class="sub-count" id="cnt-2">0</span></button>
+        <div class="sem-label">2. semester</div>
         <button class="sub-btn" onclick="selectSubject(this,'Datasikkerhed')"><span class="sub-icon">🔒</span>Datasikkerhed<span class="sub-count" id="cnt-3">0</span></button>
         <button class="sub-btn" onclick="selectSubject(this,'Scripting og automatisering')"><span class="sub-icon">⚙️</span>Scripting<span class="sub-count" id="cnt-4">0</span></button>
         <button class="sub-btn" onclick="selectSubject(this,'Netværksarkitektur')"><span class="sub-icon">🌐</span>Netværksarkitektur<span class="sub-count" id="cnt-5">0</span></button>
