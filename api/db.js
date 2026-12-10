@@ -31,19 +31,57 @@ async function verifySessionToken(token) {
     return payload;
 }
 
-const ALLOWED_TABLES = {
-      documents: ['GET', 'POST', 'PATCH', 'DELETE'],
-      generated_content: ['GET', 'POST', 'DELETE'],
-      quiz_questions: ['GET', 'POST', 'PATCH', 'DELETE'],
+// Rettigheder pr. rolle. Brugere (role=user) maa laese alt delt indhold og
+// tilfoeje nye quizspoergsmaal/genereret indhold, men kun admin maa rette,
+// slette eller uploade dokumenter. Tidligere blev det kun haandhaevet i
+// browseren, saa en inviteret bruger kunne slette alt via /api/db direkte.
+const PERMISSIONS = {
+      admin: {
+            documents: ['GET', 'POST', 'PATCH', 'DELETE'],
+            generated_content: ['GET', 'POST', 'DELETE'],
+            quiz_questions: ['GET', 'POST', 'PATCH', 'DELETE'],
+            quiz_progress: ['GET', 'POST', 'PATCH', 'DELETE'],
+      },
+      user: {
+            documents: ['GET'],
+            generated_content: ['GET', 'POST'],
+            quiz_questions: ['GET', 'POST'],
+            quiz_progress: ['GET', 'POST', 'PATCH', 'DELETE'],
+      },
 };
 
-function isRequestAllowed(path, method) {
+// Tabeller hvor hver bruger kun maa se og aendre sine egne raekker.
+// Serveren saetter selv user_id ud fra den signerede session.
+const USER_SCOPED = new Set(['quiz_progress']);
+
+function isRequestAllowed(path, method, role) {
       if (typeof path !== 'string' || !path) return false;
       const table = path.split('?')[0];
       if (!/^[a-zA-Z_]+$/.test(table)) return false;
-      const allowedMethods = ALLOWED_TABLES[table];
-      if (!allowedMethods) return false;
-      return allowedMethods.includes(method);
+      const perms = PERMISSIONS[role === 'admin' ? 'admin' : 'user'];
+      const allowedMethods = perms[table];
+      if (!allowedMethods || !allowedMethods.includes(method)) return false;
+      // PATCH/DELETE uden et eq-filter ville ramme hele tabellen
+      if ((method === 'PATCH' || method === 'DELETE') && !/[?&][a-z_]+=eq\./.test(path)) return false;
+      return true;
+}
+
+function sessionUserId(session) {
+      return session.uid ? String(session.uid) : 'admin';
+}
+
+function scopePath(path, uid) {
+      // Fjern et evt. user_id-filter fra klienten og tving brugerens eget paa
+      const [table, query = ''] = path.split('?');
+      const params = query.split('&').filter(p => p && !/^user_id=/.test(p));
+      params.push('user_id=eq.' + encodeURIComponent(uid));
+      return table + '?' + params.join('&');
+}
+
+function scopeBody(body, uid) {
+      if (Array.isArray(body)) return body.map(r => ({ ...r, user_id: uid }));
+      if (body && typeof body === 'object') return { ...body, user_id: uid };
+      return body;
 }
 
 function validateOrigin(req) {
@@ -78,15 +116,32 @@ export default async function handler(req, res) {
     const session = await verifySessionToken(sessionToken);
       if (!session) return res.status(401).json({ error: 'Login kraevet' });
 
-    if (!isRequestAllowed(path, method)) {
+    if (!isRequestAllowed(path, method, session.role)) {
                   return res.status(403).json({ error: 'Ikke tilladt' });
+    }
+
+    let finalPath = path;
+    let finalBody = body;
+    const table = path.split('?')[0];
+    if (USER_SCOPED.has(table)) {
+          const uid = sessionUserId(session);
+          if (method === 'POST') {
+                // POST maa godt bruge on_conflict til upsert, men aldrig filtre
+                finalBody = scopeBody(body, uid);
+          } else {
+                finalPath = scopePath(path, uid);
+          }
+          if (method === 'PATCH' && finalBody && typeof finalBody === 'object') {
+                const { user_id, ...rest } = finalBody;
+                finalBody = rest;
+          }
     }
 
       const safeHeaders = {};
         if (typeof extraHeaders.Prefer === 'string') safeHeaders.Prefer = extraHeaders.Prefer;
 
         try {
-                    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+                    const r = await fetch(`${SUPABASE_URL}/rest/v1/${finalPath}`, {
                                         method,
                                         headers: {
                                                                       'apikey': SUPABASE_KEY,
@@ -95,7 +150,7 @@ export default async function handler(req, res) {
                                                                       'Prefer': 'return=representation',
                                                                       ...safeHeaders
                                         },
-                                                body: body ? JSON.stringify(body) : undefined
+                                                body: finalBody ? JSON.stringify(finalBody) : undefined
                     });
 
             const text = await r.text();

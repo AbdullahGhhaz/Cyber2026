@@ -206,6 +206,23 @@ if (action === 'register') {
   return res.status(200).json({ role: 'user', displayName: user.username, userId: user.id, sessionToken: await createSessionToken(user.id, 'user', 0) });
 }
 
+if (action === 'logout') {
+  // Ugyldiggoer brugerens token server-side ved at bumpe token_version.
+  // (Foer forsoegte browseren at PATCHe users-tabellen via /api/db, som altid blev afvist.)
+  const token = body.sessionToken;
+  if (typeof token === 'string' && token.includes('.')) {
+    const [payloadB64, sig] = token.split('.');
+    try {
+      const expected = await hmacHex(payloadB64);
+      if (timingSafeEqual(expected, sig || '')) {
+        const payload = JSON.parse(Buffer.from(payloadB64, 'base64').toString('utf8'));
+        if (payload.uid) await sbPatch(`users?id=eq.${encodeURIComponent(payload.uid)}`, { token_version: Date.now() });
+      }
+    } catch (e) {}
+  }
+  return res.status(200).json({ success: true });
+}
+
 if (action) {
   const lockedMinutes = await isLocked('admin');
   if (lockedMinutes) return res.status(429).json({ error: `For mange forkerte forsøg — prøv igen om ${lockedMinutes} minut(ter)` });
