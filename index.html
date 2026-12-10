@@ -299,6 +299,40 @@ body.admin-active .quiz-admin-actions{display:flex;}
 .login-btn:hover{opacity:.85;}
 .login-error{color:var(--danger);font-size:.73rem;text-align:center;min-height:1em;}.login-btn.secondary{background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:8px;padding:.62rem;font-weight:600;font-family:var(--mono);font-size:.82rem;cursor:pointer;width:100%;transition:all .2s;}.pw-match{font-size:.7rem;margin-top:-4px;text-align:center;}.pw-match.ok{color:var(--success);}.pw-match.no{color:var(--danger);}
 
+/* ── GENTAGELSE (Leitner) ── */
+.sub-btn{position:relative;}
+.sub-mst{position:absolute;left:10px;right:10px;bottom:2px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;}
+.sub-mst i{display:block;height:100%;width:0;background:var(--success);transition:width .4s;}
+.review-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;background:linear-gradient(90deg,rgba(16,185,129,.12),rgba(59,130,246,.10));border:1px solid var(--success);border-radius:10px;}
+.rb-title{font-weight:700;font-size:.92rem;color:var(--text);}
+.rb-sub{font-family:var(--mono);font-size:.72rem;color:var(--text2);margin-top:2px;}
+.rb-btn,.rp-start{background:var(--success);border:none;color:#fff;padding:9px 18px;border-radius:8px;cursor:pointer;font-weight:700;font-size:.8rem;min-height:40px;}
+.rb-btn:hover,.rp-start:hover{filter:brightness(1.08);}
+.review-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;}
+.review-panel h3{font-size:1rem;margin-bottom:6px;color:var(--text);}
+.review-panel p{font-size:.8rem;color:var(--text2);line-height:1.55;max-width:70ch;}
+.rp-boxes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0;}
+.rp-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 8px;text-align:center;}
+.rp-box b{display:block;font-family:var(--mono);font-size:1.25rem;color:var(--text);}
+.rp-box span{display:block;font-size:.66rem;color:var(--text2);margin-top:2px;}
+.rp-box.new b{color:var(--accent2);}
+.rp-box.top b{color:var(--success);}
+.rp-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px;}
+.rp-opts label{display:flex;flex-direction:column;gap:4px;font-size:.7rem;color:var(--text2);}
+.rp-opts select{background:var(--bg2);border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:8px 10px;font-size:.82rem;min-height:40px;}
+.rp-subjects{display:flex;flex-direction:column;gap:8px;}
+.rp-row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.78rem;}
+.rp-row .nm{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rp-row .meta{font-family:var(--mono);font-size:.68rem;color:var(--text2);white-space:nowrap;}
+.rp-stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--border);}
+.rp-stack i{display:block;height:100%;}
+.rp-stack .m{background:var(--success);}.rp-stack .l{background:var(--accent);}
+.rp-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.68rem;color:var(--text2);margin:6px 0 10px;}
+.rp-legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--border);}
+.rp-legend .m::before{background:var(--success);}.rp-legend .l::before{background:var(--accent);}
+.q-subj{display:inline-block;font-family:var(--mono);font-size:.6rem;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:1px 6px;margin-left:6px;letter-spacing:0;text-transform:none;}
+@media(max-width:600px){.rp-boxes{grid-template-columns:repeat(3,minmax(0,1fr));}.rp-row{grid-template-columns:minmax(0,1fr) auto;}.rp-row .rp-stack{grid-column:1/-1;}}
+
 /* ── MOBILOPTIMERING ── */
 .mobile-nav{display:none;}
 @media(max-width:768px){
@@ -472,12 +506,32 @@ body.admin-active .quiz-admin-actions{display:flex;}
           <button class="mode-btn" onclick="selectMode(this,'code')">💻 Øv dig</button>
           <button class="mode-btn" onclick="selectMode(this,'summary')">📋 Opsummering</button>
           <button class="mode-btn" onclick="selectMode(this,'explain')">💡 Forklaring</button>
+          <button class="mode-btn" id="reviewModeBtn" onclick="openReview()">🔁 Gentag</button>
           <button class="mode-btn admin-only" id="fagSumBtn" onclick="generateFagOpsummering()" style="display:none;">📚 Fag-overblik</button>
         </div>
       </div>
     </div>
 
     <div class="main-body" id="mainBody">
+      <!-- DAGENS GENTAGELSE -->
+      <div class="review-bar" id="reviewBar" style="display:none;">
+        <div><div class="rb-title">🔁 Dagens gentagelse</div><div class="rb-sub" id="rbSub">Henter din fremgang…</div></div>
+        <button class="rb-btn" onclick="openReview()">Gentag nu</button>
+      </div>
+      <div id="reviewPanel" style="display:none;">
+        <div class="review-panel">
+          <h3>🔁 Gentag med Leitner-kasser</h3>
+          <p>Svarer du rigtigt, rykker spørgsmålet en kasse op og kommer først igen senere (1, 3, 7, 14 og 30 dage). Svarer du forkert, ryger det tilbage i kasse 1 og er klar igen med det samme. Et spørgsmål tæller som mestret fra kasse 3.</p>
+          <div class="rp-boxes" id="rpBoxes"></div>
+          <div class="rp-opts">
+            <label for="rvScope">Hvilke fag<select id="rvScope" onchange="renderReviewPanel()"><option value="all">Alle fag, blandet</option><option value="subject">Kun valgt fag</option></select></label>
+            <label for="rvNew">Nye spørgsmål<select id="rvNew" onchange="renderReviewPanel()"><option value="0">Ingen nye</option><option value="5">5 nye</option><option value="10" selected>10 nye</option><option value="20">20 nye</option></select></label>
+            <button class="rp-start" id="rvStart" onclick="startReview()">Start</button>
+          </div>
+          <div class="rp-legend"><span class="m">Mestret (kasse 3-5)</span><span class="l">Lærer (kasse 1-2)</span><span>Ikke set endnu</span></div>
+          <div class="rp-subjects" id="rpSubjects"></div>
+        </div>
+      </div>
       <div class="select-file-hint" id="selectFileHint" style="display:none;">
         <div class="hint-icon">👆</div>
         <div class="hint-title">Vælg en fil</div>
@@ -620,7 +674,7 @@ window.addEventListener('load',()=>{startKeepAlive();});
 // ── KEEP-ALIVE ─────────────────────────────────────────────
 function startKeepAlive(){
   setInterval(async()=>{
-    try{await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'documents?select=id&limit=1',method:'GET'})});}
+    try{await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'documents?select=id&limit=1',method:'GET',sessionToken:sessionStorage.getItem('sessionToken')})});}
     catch(e){}
   },4*60*1000);
 }
@@ -753,9 +807,12 @@ async function doLogout(){
   const sessionToken = sessionStorage.getItem('sessionToken');
   if(userId && sessionToken){
     try{
-      await sb(`users?id=eq.${encodeURIComponent(userId)}`,{method:'PATCH',body:JSON.stringify({token_version:Date.now()})});
+      await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout',sessionToken})});
     }catch(e){}
   }
+  progress={};qIndex=[];reviewActive=false;
+  document.getElementById('reviewBar').style.display='none';
+  document.getElementById('reviewPanel').style.display='none';
   sessionStorage.clear();
   document.body.classList.remove('admin-active');
   document.getElementById('loginOverlay').classList.remove('hidden');
@@ -994,12 +1051,14 @@ async function loadData(){
     }
     renderDocs();renderSaved();updateStats();
     await loadQuizQuestions();
+    document.getElementById('reviewBar').style.display='flex';
+    await loadProgress();
   }catch(e){showToast('Fejl ved indlæsning: '+e.message,'error');}
 }
 
 async function loadSubject(s){
   const i=SUBJECTS.indexOf(s);
-  allDocs[s]=await sb(`documents?subject=eq.${encodeURIComponent(s)}&order=sort_order.asc,created_at.asc&select=id,subject,filename,content,file_data,file_type,created_at,sort_order`);
+  allDocs[s]=await sb(`documents?subject=eq.${encodeURIComponent(s)}&order=sort_order.asc,created_at.asc&select=id,subject,filename,content,file_type,created_at,sort_order`);
   allSaved[s]=await sb(`generated_content?subject=eq.${encodeURIComponent(s)}&order=created_at.desc`);
   const allQ=await sb(`quiz_questions?subject=eq.${encodeURIComponent(s)}&select=filename`);
   docStatus[s]={};
@@ -1024,7 +1083,8 @@ async function selectSubject(btn,name){
   document.querySelector('.scope-btn')?.classList.add('active');
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
   document.querySelector('.mode-btn')?.classList.add('active');
-  currentMode='quiz';
+  currentMode='quiz';reviewActive=false;
+  document.getElementById('reviewPanel').style.display='none';
   document.getElementById('scopeInfo').style.display='none';
   document.getElementById('outputWrap').classList.remove('visible');
   document.getElementById('quizBank').style.display='none';
@@ -1057,6 +1117,9 @@ function selectMode(btn,mode){
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   currentMode=mode;
+  reviewActive=false;
+  document.getElementById('reviewPanel').style.display=mode==='review'?'block':'none';
+  if(mode==='review')renderReviewPanel();
   document.getElementById('topicInput').style.display='none';
   document.getElementById('outputWrap').classList.remove('visible');
   document.getElementById('quizBank').style.display=mode==='quiz'&&quizQuestions.length>0?'block':'none';
@@ -1159,7 +1222,9 @@ async function loadQuizQuestions(){
 
 function updateQuizStats(){
   const n=quizQuestions.length;
-  document.getElementById('qsCount').textContent=`${n} spørgsmål gemt`;
+  let extra='';
+  if(currentScope==='all'&&qIndex.length){const st=subjectStats(currentSubject);extra=` · ${st.mastered} mestret · ${st.due} klar til gentagelse`;}
+  document.getElementById('qsCount').textContent=`${n} spørgsmål gemt${extra}`;
   document.getElementById('quizBank').style.display=n>0?'block':'none';
 }
 
@@ -1171,6 +1236,7 @@ async function saveQuizQuestions(newQs){
   const toInsert=unique.map(q=>({subject:currentSubject,filename,question:q.question,a:q.a,b:q.b,c:q.c,d:q.d,correct:q.correct.toLowerCase(),explanation:q.explanation}));
   const saved=await sb('quiz_questions',{method:'POST',body:JSON.stringify(toInsert)});
   quizQuestions=[...quizQuestions,...saved];
+  (saved||[]).forEach(q=>qIndex.push({id:q.id,subject:q.subject}));renderProgress();
   updateQuizStats();
   showToast(`✓ ${unique.length} nye spørgsmål gemt! (${quizQuestions.length} total)`,'success');
 }
@@ -1182,7 +1248,7 @@ async function clearQuestions(){
     let query=`quiz_questions?subject=eq.${encodeURIComponent(currentSubject)}`;
     if(filename)query+=`&filename=eq.${encodeURIComponent(filename)}`;
     await sb(query,{method:'DELETE',headers:{'Prefer':''}});
-    quizQuestions=[];updateQuizStats();
+    quizQuestions=[];updateQuizStats();loadProgress();
     document.getElementById('outputWrap').classList.remove('visible');
     document.getElementById('examSetup').style.display='none';
     document.getElementById('scoreDisplay').classList.remove('visible');
@@ -1192,6 +1258,7 @@ async function clearQuestions(){
 
 function startQuiz(){
   if(!quizQuestions.length)return;
+  reviewActive=false;
   quizScore=0;quizAnswered=0;quizTotal=quizQuestions.length;
   updateScoreDisplay();
   document.getElementById('scoreDisplay').classList.add('visible');
@@ -1207,6 +1274,7 @@ function updateScoreDisplay(){
   const el=document.getElementById('scoreDisplay');
   const pct=quizAnswered>0?Math.round((quizScore/quizAnswered)*100):0;
   el.textContent=`✅ ${quizScore}/${quizAnswered} (${pct}%) — ${quizTotal-quizAnswered} tilbage`;
+  const rs=document.getElementById('reviewScore');if(rs)rs.textContent=el.textContent;
 }
 
 // ── EKSAMEN-TILSTAND ───────────────────────────────────────
@@ -1292,6 +1360,7 @@ function examAnswer(idx,letter){
 function finishExam(timedOut){
   examActive=false;
   clearInterval(examTimer);
+  examQuestions.forEach((q,i)=>{if(examAnswers[i])recordAnswer(q.id,examAnswers[i]===q.correct);});
   const correct=examQuestions.filter((q,i)=>examAnswers[i]===q.correct).length;
   const total=examQuestions.length;
   const pct=Math.round((correct/total)*100);
@@ -1343,6 +1412,7 @@ async function deleteQuestion(questionId,cardEl){
   try{
     await sb(`quiz_questions?id=eq.${questionId}`,{method:'DELETE',headers:{'Prefer':''}});
     quizQuestions=quizQuestions.filter(q=>q.id!==questionId);
+    qIndex=qIndex.filter(q=>q.id!==questionId);delete progress[questionId];renderProgress();
     updateQuizStats();
     cardEl.style.transition='opacity .3s';cardEl.style.opacity='0';
     setTimeout(()=>cardEl.remove(),300);
@@ -1397,7 +1467,7 @@ function renderSingleCard(q,i,total){
       <button class="q-admin-btn" data-reform="1" onclick="reformulateQuestion('${q.id}',this.closest('.quiz-card'))" title="Omformuler">🔄</button>
       <button class="q-admin-btn del" onclick="deleteQuestion('${q.id}',this.closest('.quiz-card'))" title="Slet">🗑</button>
     </div>
-    <div class="quiz-num">SPØRGSMÅL ${i+1} af ${total}</div>
+    <div class="quiz-num">SPØRGSMÅL ${i+1} af ${total}${reviewActive&&q.subject?`<span class="q-subj">${esc(q.subject)}</span>`:''}${reviewActive&&progress[q.id]?`<span class="q-subj">kasse ${progress[q.id].box}</span>`:''}</div>
     <div class="quiz-q">${esc(q.question)}</div>
     <div class="quiz-opts">
       ${shuffledLetters.map((origL,idx)=>`<button class="quiz-opt" data-letter="${displayLetters[idx]}" data-correct="${correctDisplayLetter}" data-explanation="${esc(q.explanation)}" onclick="handleDBAnswer(this)">${displayLetters[idx]}) ${esc(q[origL])}</button>`).join('')}
@@ -1422,10 +1492,13 @@ function handleDBAnswer(el){
   });
   card.querySelector('.quiz-reveal')?.classList.add('visible');
   if(isCorrect)quizScore++;quizAnswered++;updateScoreDisplay();
+  recordAnswer(card.dataset.qid,isCorrect);
+  if(reviewActive&&quizAnswered===quizTotal){showToast(`Færdig! ${quizScore} af ${quizTotal} rigtige. Forkerte svar kommer igen med det samme.`,'success');renderReviewPanel();}
 }
 
 function startQuiz(){
   if(!quizQuestions.length)return;
+  reviewActive=false;
   quizScore=0;quizAnswered=0;quizTotal=quizQuestions.length;
   updateScoreDisplay();document.getElementById('scoreDisplay').classList.add('visible');
   const arr=shuffle([...quizQuestions]);
@@ -1437,6 +1510,149 @@ function startQuiz(){
 }
 
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+// ── GENTAGELSE MED LEITNER-KASSER ──────────────────────────
+// Hver bruger har sin egen raekke pr. spoergsmaal i quiz_progress (serveren
+// saetter user_id). Rigtigt svar: kasse +1 og naeste visning om BOX_DAYS[kasse]
+// dage. Forkert svar: tilbage i kasse 1, klar igen med det samme.
+const BOX_DAYS=[0,1,3,7,14,30];
+const MASTERED_BOX=3;
+const DUE_PER_SESSION=30;
+let progress={};   // question_id -> {box,due_at,correct_count,wrong_count,last_answered_at}
+let qIndex=[];     // [{id,subject}] for alle spoergsmaal
+let reviewActive=false;
+
+async function sbAll(path){
+  let out=[],off=0;
+  while(true){
+    const page=await sb(path+(path.includes('?')?'&':'?')+'limit=1000&offset='+off);
+    out=out.concat(page||[]);
+    if(!page||page.length<1000)break;
+    off+=1000;
+  }
+  return out;
+}
+
+async function loadProgress(){
+  try{
+    const [rows,idx]=await Promise.all([
+      sbAll('quiz_progress?select=question_id,box,due_at,correct_count,wrong_count,last_answered_at'),
+      sbAll('quiz_questions?select=id,subject&order=created_at.asc')
+    ]);
+    progress={};rows.forEach(r=>{progress[r.question_id]=r;});
+    qIndex=idx;
+  }catch(e){console.warn('Fremgang kunne ikke hentes:',e);document.getElementById('rbSub').textContent='Kunne ikke hente fremgang';}
+  renderProgress();updateQuizStats();
+}
+
+function isDue(p){return !!p&&new Date(p.due_at)<=new Date();}
+function startOfToday(){const d=new Date();d.setHours(0,0,0,0);return d;}
+function answeredToday(){const t=startOfToday();return Object.values(progress).filter(p=>new Date(p.last_answered_at)>=t).length;}
+function subjectStats(subject){
+  let total=0,mastered=0,learning=0,fresh=0,due=0;
+  qIndex.forEach(q=>{
+    if(subject&&q.subject!==subject)return;
+    total++;const p=progress[q.id];
+    if(!p){fresh++;return;}
+    if(p.box>=MASTERED_BOX)mastered++;else learning++;
+    if(isDue(p))due++;
+  });
+  return {total,mastered,learning,fresh,due};
+}
+
+async function recordAnswer(qid,isCorrect){
+  if(!qid)return;
+  const now=new Date();const prev=progress[qid];
+  const box=isCorrect?Math.min((prev?.box||0)+1,5):1;
+  const due=isCorrect?new Date(now.getTime()+BOX_DAYS[box]*86400000):now;
+  const row={question_id:qid,box,due_at:due.toISOString(),
+    correct_count:(prev?.correct_count||0)+(isCorrect?1:0),
+    wrong_count:(prev?.wrong_count||0)+(isCorrect?0:1),
+    last_answered_at:now.toISOString()};
+  progress[qid]=row;renderProgress();
+  try{
+    await sb('quiz_progress?on_conflict=user_id,question_id',{method:'POST',body:JSON.stringify(row),headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+  }catch(e){console.warn('Kunne ikke gemme svaret:',e);}
+}
+
+function renderProgress(){
+  const btns=document.querySelectorAll('.sub-btn');
+  SUBJECTS.forEach((s,i)=>{
+    const b=btns[i];if(!b)return;
+    let bar=b.querySelector('.sub-mst');
+    if(!bar){bar=document.createElement('span');bar.className='sub-mst';bar.appendChild(document.createElement('i'));b.appendChild(bar);}
+    const st=subjectStats(s);
+    const pct=st.total?Math.round(st.mastered/st.total*100):0;
+    bar.firstChild.style.width=pct+'%';
+    b.title=`${s}: ${st.mastered} af ${st.total} spørgsmål mestret (${pct}%), ${st.due} klar til gentagelse`;
+  });
+  const all=subjectStats(null);
+  const rb=document.getElementById('rbSub');
+  if(rb&&qIndex.length)rb.textContent=`${all.due} klar til gentagelse · ${all.fresh} nye · ${answeredToday()} besvaret i dag · ${all.mastered}/${all.total} mestret`;
+  if(currentMode==='review'&&!reviewActive)renderReviewPanel();
+}
+
+function reviewPool(){
+  const scope=document.getElementById('rvScope')?.value||'all';
+  return qIndex.filter(q=>scope==='all'||q.subject===currentSubject);
+}
+
+function renderReviewPanel(){
+  const scopeSel=document.getElementById('rvScope');
+  if(scopeSel)scopeSel.options[1].textContent='Kun '+currentSubject;
+  const pool=reviewPool();
+  const boxes=[0,0,0,0,0,0];
+  pool.forEach(q=>{const p=progress[q.id];boxes[p?p.box:0]++;});
+  const lbl=['Ikke set','Kasse 1 · 1 dag','Kasse 2 · 3 dage','Kasse 3 · 7 dage','Kasse 4 · 14 dage','Kasse 5 · 30 dage'];
+  document.getElementById('rpBoxes').innerHTML=boxes.map((n,i)=>`<div class="rp-box${i===0?' new':''}${i>=MASTERED_BOX?' top':''}"><b>${n}</b><span>${lbl[i]}</span></div>`).join('');
+  const due=pool.filter(q=>isDue(progress[q.id])).length;
+  const newN=parseInt(document.getElementById('rvNew').value)||0;
+  const fresh=Math.min(newN,pool.filter(q=>!progress[q.id]).length);
+  const n=Math.min(due,DUE_PER_SESSION)+fresh;
+  const startBtn=document.getElementById('rvStart');
+  startBtn.textContent=n?`Start ${n} spørgsmål`:'Intet at gentage nu';
+  startBtn.disabled=!n;startBtn.style.opacity=n?'1':'.5';
+  document.getElementById('rpSubjects').innerHTML=SUBJECTS.map(s=>{
+    const st=subjectStats(s);if(!st.total)return `<div class="rp-row"><span class="nm">${esc(s)}</span><div class="rp-stack"></div><span class="meta">ingen spørgsmål endnu</span></div>`;
+    const m=st.mastered/st.total*100,l=st.learning/st.total*100;
+    return `<div class="rp-row"><span class="nm" title="${esc(s)}">${esc(s)}</span><div class="rp-stack" role="img" aria-label="${st.mastered} mestret, ${st.learning} lærer, ${st.fresh} ikke set"><i class="m" style="width:${m}%"></i><i class="l" style="width:${l}%"></i></div><span class="meta">${st.mastered}/${st.total} mestret · ${st.due} klar</span></div>`;
+  }).join('');
+}
+
+function openReview(){
+  const btn=document.getElementById('reviewModeBtn');
+  if(currentScope!=='all'){const allBtn=document.querySelector('.scope-btn');if(allBtn){currentScope='all';selectedDocId=null;document.querySelectorAll('.scope-btn').forEach(b=>b.classList.remove('active'));allBtn.classList.add('active');document.getElementById('scopeInfo').style.display='none';}}
+  selectMode(btn,'review');
+  document.getElementById('reviewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function startReview(){
+  const pool=reviewPool();
+  const newN=parseInt(document.getElementById('rvNew').value)||0;
+  const due=pool.filter(q=>isDue(progress[q.id]))
+    .sort((a,b)=>progress[a.id].box-progress[b.id].box||new Date(progress[a.id].due_at)-new Date(progress[b.id].due_at))
+    .slice(0,DUE_PER_SESSION);
+  const fresh=shuffle(pool.filter(q=>!progress[q.id])).slice(0,newN);
+  const ids=shuffle([...due,...fresh]).map(q=>q.id);
+  if(!ids.length){showToast('Intet at gentage lige nu. Vælg nye spørgsmål eller kom tilbage i morgen.','success');return;}
+  const loading=document.getElementById('loading');
+  loading.classList.add('visible');document.getElementById('loadingTxt').textContent='HENTER SPØRGSMÅL...';
+  try{
+    const chunks=[];for(let i=0;i<ids.length;i+=10)chunks.push(ids.slice(i,i+10));
+    const results=await Promise.all(chunks.map(c=>sb(`quiz_questions?id=in.(${c.join(',')})`)));
+    const byId={};results.flat().forEach(q=>{byId[q.id]=q;});
+    const qs=ids.map(id=>byId[id]).filter(Boolean);
+    reviewActive=true;
+    quizScore=0;quizAnswered=0;quizTotal=qs.length;
+    document.getElementById('outputLabel').textContent=`// gentagelse — ${qs.length} spørgsmål (${due.length} til gentagelse, ${fresh.length} nye)`;
+    document.getElementById('outputBtns').innerHTML='<span class="score-display visible" id="reviewScore"></span>';
+    updateScoreDisplay();
+    document.getElementById('outputContent').innerHTML=renderQuizFromDB(qs);
+    document.getElementById('outputWrap').classList.add('visible');
+    document.getElementById('outputWrap').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){showToast('Fejl: '+e.message,'error');}
+  loading.classList.remove('visible');
+}
 
 // ── GENERATE ───────────────────────────────────────────────
 function buildPrompt(){
@@ -1692,6 +1908,7 @@ function showToast(msg,type=''){const t=document.getElementById('toast');t.textC
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 function autoShowContent(){
+  if(currentMode==='review')return;
   if(currentMode==='quiz'){
     if(quizQuestions.length>0){document.getElementById('quizBank').style.display='block';document.getElementById('welcomePanel').style.display='none';}
     return;
@@ -1718,6 +1935,7 @@ function updateGenBtnVisibility(){
   const hintEl=document.getElementById('selectFileHint');
   const welcomeEl=document.getElementById('welcomePanel');
   if(!btn)return;
+  if(currentMode==='review'){btn.style.display='none';if(tInput)tInput.style.display='none';if(hintEl)hintEl.style.display='none';if(welcomeEl)welcomeEl.style.display='none';return;}
   const hasContent=currentMode==='quiz'||currentMode==='exam'?quizQuestions.length>0:(allSaved[currentSubject]||[]).some(s=>{
     const scopeFn=(currentScope==='single'&&selectedDocId)?(allDocs[currentSubject]||[]).find(d=>d.id===selectedDocId)?.filename||null:null;
     return s.type===currentMode&&(s.scope_filename||null)===(scopeFn||null);
@@ -1876,7 +2094,7 @@ function injectGenererAltBtns(){
     card.appendChild(btn);
     // Re-parse knap (kun hvis fil er gemt i DB)
     const doc2=(allDocs[currentSubject]||[]).find(d=>d.filename===docName);
-    if(doc2&&doc2.file_data){
+    if(doc2&&doc2.file_type){
       const rpBtn=document.createElement('button');
       rpBtn.title='Re-parser fil med forbedret OCR';rpBtn.textContent='🔄';
       rpBtn.style.cssText='background:none;border:1px solid var(--success);color:var(--success);cursor:pointer;padding:2px 6px;border-radius:3px;font-size:.68rem;margin-left:2px;flex-shrink:0;';
